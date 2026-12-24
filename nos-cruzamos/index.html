@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nos cruzamos</title>
+<meta name="claude:search" content="Web de una tienda de crucigramas personalizados para bodas y parejas. Se escriben los nombres y las respuestas y el crucigrama se dibuja al momento en tres estilos: azulejo azul, ramas de olivo e imprenta en blanco y negro. Tiene un recorrido animado por las casillas, los tamaños a escala, los planes con precio y un editor en vivo.">
+<meta name="description" content="Crucigramas de boda hechos con vuestra historia. Escribid las respuestas, vedlo al momento y recibidlo listo para imprimir.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Mundo: pared de azulejo. Cobalto en campos lisos, cal blanca, un amarillo de esmalte. Las letras son las del propio crucigrama. */
+:root{color-scheme:light;--co:#1b4f9f;--no:#0c2552;--cal:#fbfaf4;--ci:#a9c6ee;--am:#f0bd35;--ol:#4f5c33;
+--nom:"nc-marcellus",Marcellus,Georgia,serif;--txt:"nc-alegreya","Alegreya Sans",system-ui,sans-serif;--neg:"nc-alegreyab","Alegreya Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--cal);color:var(--no);font:19px/1.5 var(--txt);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--nom);font-weight:400;line-height:1.02;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:clamp(38px,6vw,84px)}
+h3,b,strong{font-family:var(--neg);font-weight:400}p{margin:0;text-wrap:pretty}
+.w{width:min(1240px,100% - 40px);margin-inline:auto}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border-radius:999px;border:0;font:19px/1.1 var(--neg);background:var(--am);color:var(--no);text-decoration:none;cursor:pointer;transition:transform .15s}
+.bt:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--fo,var(--co));outline-offset:3px}.nav,.hero,.est,.pl,.pide,footer{--fo:var(--am)}.pl .p{--fo:var(--no)}
+svg{display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.nav{position:sticky;top:0;z-index:9;background:var(--no);color:var(--cal)}
+.nav .w{display:flex;align-items:center;gap:28px;height:56px}
+.nav a{color:inherit;text-decoration:none;font-size:17px;padding:10px 0}.nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.nav .m{font:25px/1 var(--nom);margin-right:auto}
+.nav .bt{color:var(--no);min-height:38px;padding:6px 18px;font-size:17px}.nav .bt:hover{text-decoration:none}
+.nav a{white-space:nowrap}@media(max-width:760px){.nav a.s{display:none}}@media(max-width:400px){.nav .w{gap:12px}.nav .m{font-size:22px}.nav .bt{padding:6px 14px;font-size:16px}}
+.hero{position:relative;background:var(--co);color:var(--cal);overflow:clip}
+#pared{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.hero .w{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,5vw,80px);align-items:center;padding-top:clamp(36px,5vw,64px)}
+h1{font-size:clamp(50px,8.1vw,118px)}
+.hero p{font-size:clamp(20px,1.9vw,25px);line-height:1.4;max-width:29em;margin:26px 0 30px}
+.acc{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.acc a.t{color:inherit;text-underline-offset:5px;padding:12px 0}
+.pieza{position:relative;align-self:end;margin-bottom:-9%;box-shadow:0 2px 3px #06163866,0 34px 60px #06163899}
+.pieza svg{width:100%;height:auto}
+.pieza .tin{font-family:"nc-alegreyab",sans-serif;fill:#14305e;text-anchor:middle;animation:pon .25s both;animation-delay:var(--t)}
+@keyframes pon{from{opacity:0}}
+@media(max-width:760px){.hero .w{grid-template-columns:minmax(0,1fr)}.pieza{margin:6px 6% -22%}}
+</style>
+<nav class="nav" aria-label="Principal"><div class="w"><a class="m" href="#inicio">Nos cruzamos</a><a class="s" href="#estilos">Estilos</a><a class="s" href="#tamanos">Tamaños</a><a class="s" href="#planes">Planes</a><a class="bt" href="#crear">Crear el vuestro</a></div></nav>
+<header class="hero" id="inicio"><svg id="pared" aria-hidden="true" preserveAspectRatio="xMidYMin slice"></svg>
+<div class="w"><div><h1>Vuestra historia, en un crucigrama.</h1>
+<p>Dónde os conocisteis, qué cenasteis, quién ronca. Vosotros ponéis las respuestas y vuestros invitados tienen que adivinarlas.</p>
+<div class="acc"><a class="bt" href="#crear">Crear el vuestro</a><a class="t" href="#planes">Desde 5 €</a></div></div>
+<div class="pieza" id="pieza" role="img" aria-label="Crucigrama de ejemplo de Marina y Hugo con marco de azulejos"></div></div></header>
+
+<style>
+.viaje{height:560vh;background:var(--cal);position:relative;padding-top:48px}
+.viaje .fijo{position:sticky;top:56px;height:calc(100vh - 56px);height:calc(100svh - 56px);overflow:clip}
+#mapa{position:absolute;inset:0;width:100%;height:100%}
+#mapa rect{fill:#fff;stroke:var(--co);stroke-width:.045}
+#mapa rect.on{fill:var(--am)}
+#mapa text{font-family:"nc-alegreyab",sans-serif;text-anchor:middle;fill:var(--no);font-size:.68px}
+#mapa text.n{font-size:.25px;text-anchor:start;fill:var(--co)}
+.dice{position:absolute;left:0;right:0;bottom:0;background:var(--cal);padding:26px 0 max(34px,5vh)}
+.dice p{font:clamp(34px,5.6vw,80px)/1.04 var(--nom);letter-spacing:-.015em;text-wrap:balance;min-height:2.1em;display:flex;align-items:center}
+</style>
+<section class="viaje" id="viaje" aria-label="Cada respuesta es un recuerdo"><div class="fijo"><svg id="mapa" aria-hidden="true"></svg><div class="dice"><div class="w"><p id="frase">Cada casilla guarda algo vuestro.</p></div></div></div></section>
+
+<style>
+.est{transition:background .5s,color .5s;padding:clamp(70px,9vw,140px) 0;background:var(--co);color:var(--cal)}
+.est[data-e=olivo]{background:var(--ol)}.est[data-e=imprenta]{background:#fff;color:#000}
+.est .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(28px,6vw,100px);align-items:center}
+.est .op{display:grid;margin-top:clamp(24px,4vw,48px)}
+.est .op button{all:unset;cursor:pointer;padding:18px 0;border-top:1px solid currentColor;opacity:.62;transition:opacity .2s}
+.est .op button:hover{opacity:.85}.est .op button[aria-pressed=true]{opacity:1}.est .op button:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.est .op b{display:block;font:clamp(26px,2.6vw,38px)/1.1 var(--nom)}
+.est .op span{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}.est .op i{font-style:normal;overflow:hidden;max-width:32em}
+.est [aria-pressed=true] span{grid-template-rows:1fr}.est [aria-pressed=true] i{padding-top:8px}
+#cartel{box-shadow:0 2px 3px #0004,0 30px 60px #0005;background:#fff}#cartel svg{width:100%;height:auto}
+@media(max-width:760px){.est .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="est" id="estilos" data-e="azulejo"><div class="w"><div><h2>Tres maneras de vestirlo</h2><div class="op" id="opest" role="group" aria-label="Estilo"></div></div><div id="cartel" role="img" aria-label="Crucigrama de ejemplo en el estilo elegido"></div></div></section>
+
+<style>
+.tam{padding:clamp(70px,9vw,140px) 0 0;background:var(--cal)}
+.tam .cab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px 60px;align-items:end}
+.esc{position:relative;margin-top:clamp(36px,5vw,70px);background:linear-gradient(#cfe0f6 0 calc(100% - 64px),#8c5b3a calc(100% - 64px));overflow-x:auto}
+.esc ul{list-style:none;margin:0 auto;padding:44px 20px 0;display:flex;align-items:flex-end;justify-content:center;gap:clamp(18px,4vw,64px);width:max-content;min-width:100%}
+.esc li{display:grid;justify-items:center;gap:0}.esc .h{box-shadow:0 8px 18px #0c255244;background:#fff}.esc .h svg{width:100%;height:100%}
+.esc p{height:64px;display:grid;place-content:center;text-align:center;color:#fff;font-size:16px;line-height:1.2;white-space:nowrap}.esc p b{font-size:18px}
+@media(max-width:760px){.tam .cab{grid-template-columns:minmax(0,1fr)}.esc ul{justify-content:flex-start}}
+</style>
+<section class="tam" id="tamanos"><div class="w cab"><h2>De la entrada a la mesa</h2><p>El mismo crucigrama, dibujado de nuevo para cada tamaño: nada se estira ni se pixela. El grande se resuelve entre todos junto a la barra; el pequeño, uno por invitado. Aquí están a escala, junto a una botella de vino.</p></div>
+<div class="esc" tabindex="0" role="region" aria-label="Tamaños a escala"><ul id="escala"></ul></div></section>
+
+<style>
+.pl{background:var(--no);color:var(--cal);padding:clamp(70px,9vw,140px) 0}
+.pl .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);margin-top:clamp(32px,5vw,64px);align-items:stretch}
+.pl article{padding:34px 30px;display:flex;flex-direction:column;gap:18px;border-top:1px solid #4a6699}
+.pl article.p{background:var(--am);color:var(--no);border:0;padding:44px 38px;margin-block:-14px}
+.pl h3{font:30px/1.1 var(--nom);margin:0}.pl .e{font:clamp(48px,5vw,76px)/1 var(--nom);letter-spacing:-.02em}
+.pl ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;flex:1;align-content:start}.pl li{padding-left:24px;position:relative}
+.pl li::before{content:"";position:absolute;left:0;top:.42em;width:11px;height:11px;border:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center/5px 5px no-repeat}
+.pl .bt{align-self:start}.pl .p .bt{background:var(--no);color:var(--cal)}
+.pl .nota{margin-top:42px;max-width:44em;color:var(--ci)}
+@media(max-width:900px){.pl .g{grid-template-columns:minmax(0,1fr);gap:26px}.pl article.p{margin:0;order:-1}}
+</style>
+<section class="pl" id="planes"><div class="w"><h2>Un precio, un solo pago</h2><div class="g" id="gplan"></div>
+<p class="nota">Recibís archivos PDF, no papel. Los imprimís en casa o en la copistería que queráis. Si algo no os encaja, los planes Boda y Dos idiomas incluyen rondas de cambios.</p></div></section>
+
+<style>
+.cr{padding:clamp(70px,9vw,140px) 0;background:var(--cal)}
+.cr .d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:clamp(28px,4vw,52px);align-items:start}
+.cr label{display:block;font:17px/1.3 var(--neg);margin-bottom:5px}
+.cr input,.cr select{width:100%;min-height:46px;font:18px/1.2 var(--txt);color:var(--no);background:#fff;border:1.5px solid #6780b0;border-radius:3px;padding:8px 11px}
+.cr input:focus,.cr select:focus{border-color:var(--co);outline:2px solid var(--co);outline-offset:0}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.f3{grid-template-columns:repeat(3,1fr)}
+.filas{display:grid;gap:7px}.fi{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 44px;gap:7px}
+.fi button{border:0;background:none;color:var(--co);font:25px/1 var(--txt);cursor:pointer;border-radius:3px;min-height:44px}.fi button:hover{background:#e3ecf9}
+.fc{font:17px/1.3 var(--neg);margin-bottom:6px}.fi input.mal{border-color:#b32d1e;background:#fdf0ec}
+.ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ac button{min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--co);background:none;color:var(--co);font:17px/1.1 var(--neg);cursor:pointer}.ac button:hover{background:#e3ecf9}
+.ver{position:sticky;top:76px}#vista{box-shadow:0 2px 3px #0c255233,0 24px 50px #0c255233;background:#fff;max-width:calc((100vh - 230px)*.7063);min-width:min(100%,330px);margin-inline:auto}#vista svg{width:100%;height:auto}
+#aviso{min-height:3em;margin-top:18px;text-align:center}
+.pide{margin-top:clamp(44px,6vw,80px);background:var(--co);color:var(--cal);padding:clamp(26px,4vw,52px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}
+.pide h3{font:clamp(28px,3.4vw,46px)/1.08 var(--nom);margin:0 0 10px}.pide .acc{justify-content:flex-end}.pide a.t{color:inherit}
+#hecho{grid-column:1/-1}#hecho:empty{display:none}
+@media(max-width:860px){.cr .d,.pide{grid-template-columns:minmax(0,1fr)}.ver{position:static;order:-1}.pide .acc{justify-content:flex-start}}
+@media(max-width:480px){.f3{grid-template-columns:1fr 1fr}.fi{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px}}
+</style>
+<section class="cr" id="crear"><div class="w"><h2>Probadlo ahora</h2>
+<div class="d"><form id="ed" autocomplete="off">
+<div class="f2"><div><label for="nombres">Nombres</label><input id="nombres" maxlength="40"></div><div><label for="fecha">Fecha</label><input id="fecha" maxlength="40"></div></div>
+<div class="f2"><div><label for="titulo">Título</label><input id="titulo" maxlength="60"></div><div><label for="lema">Frase</label><input id="lema" maxlength="60"></div></div>
+<div class="f2 f3"><div><label for="estilo">Estilo</label><select id="estilo"><option value="azulejo">Azulejo</option><option value="olivo">Olivo</option><option value="imprenta">Imprenta</option></select></div><div><label for="idioma">Idioma</label><select id="idioma"><option value="es">Español</option><option value="ca">Català</option><option value="en">English</option></select></div><div><label for="plan">Plan</label><select id="plan"></select></div></div>
+<div id="cual" style="margin-bottom:14px"><label for="tamano">Tamaño que queréis recibir</label><select id="tamano"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option value="50x70">50 × 70</option><option value="A5">A5, tarjetas de mesa</option></select></div>
+<div class="fi fc" aria-hidden="true"><span>Pista</span><span>Respuesta</span><span></span></div><div class="filas" id="filas"></div>
+<div class="ac"><button type="button" id="mas">Añadir pista</button><button type="button" id="idea">Darme ideas</button><button type="button" id="vacia">Empezar en blanco</button></div></form>
+<div class="ver"><div id="vista" role="img" aria-label="Vista previa de vuestro crucigrama"></div><p id="aviso" aria-live="polite"></p><div class="ac" style="justify-content:center;margin-top:4px"><button type="button" id="otra">Probar otra colocación</button></div></div></div>
+<div class="pide"><div><h3>¿Os gusta? Pedidlo tal cual.</h3><p id="como"></p></div><div class="acc"><button class="bt" type="button" id="copiar">Copiar mi pedido</button><a class="t" id="enlace"></a></div><p id="hecho" aria-live="polite"></p></div>
+</div></section>
+
+<style>
+.pr{padding:0 0 clamp(70px,9vw,140px);background:var(--cal)}.pr .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px 70px}
+.pr details{border-top:1px solid #8ba3cc}.pr details:last-child{border-bottom:1px solid #8ba3cc}.pr summary{font:22px/1.3 var(--neg);padding:18px 40px 18px 0;cursor:pointer;list-style:none;position:relative}.pr summary::-webkit-details-marker{display:none}
+.pr summary::after{content:"+";position:absolute;right:6px;top:12px;font:32px/1 var(--txt);color:var(--co)}.pr [open] summary::after{content:"–"}.pr details p{padding:0 40px 20px 0;max-width:40em}
+footer{background:var(--no);color:var(--cal);padding:44px 0}footer .w{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:baseline}footer b{font:28px/1 var(--nom)}footer p{color:var(--ci);font-size:17px;max-width:38em}
+@media(max-width:760px){.pr .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="pr"><div class="w"><h2 id="hfaq">Antes de pedirlo</h2><div id="faq"></div></div></section>
+<footer><div class="w"><b>Nos cruzamos</b><p>Un proyecto de GORIX. Marina y Hugo son una pareja inventada para el ejemplo. Lo que escribís en esta página se queda en vuestro navegador.</p><p id="legal"></p></div></footer>
+
+<script src="opentype.min.js"></script><script src="fuentes.js"></script><script src="motor.js"></script><script src="dibujo.js"></script><script src="textos.js"></script>
+<script>
+{
+/* ---- Lo único que hay que tocar para vender ---- */
+const CONFIG={modo:'muestra', // 'tienda' = con planes y pedidos; 'muestra' = solo demostración, sin precios ni pedidos
+ correo:'contacto@gorix.es', // dónde llega el pedido
+ pago:{esencial:'',boda:'',dos:''},       // enlaces de cobro (Gumroad u otro); vacío = el pedido va por correo
+ legal:''};                               // dirección del aviso legal
+const PLANES=[{id:'esencial',n:'Esencial',e:'5 €',l:['Un tamaño, el que elijáis','El estilo que más os guste','Hoja con la solución','Tal como lo veis aquí, sin cambios después']},
+ {id:'boda',n:'Boda',e:'20 €',l:['Todos los tamaños: A1, A2, A3, A4 y 50 × 70','Tarjetas A5 para las mesas, dos por hoja','Hoja con la solución','Dos rondas de cambios']},
+ {id:'dos',n:'Dos idiomas',e:'25 €',l:['Todo lo del plan Boda, dos veces','Un crucigrama por idioma, cada uno con sus palabras','Español, catalán o inglés','Tres rondas de cambios']}];
+const ESTILOS=[['azulejo','Azulejo','Un marco de cerámica pintada. La flor de las esquinas cambia con vuestros nombres y vuestra fecha.'],['olivo','Olivo','Ramas dibujadas hoja a hoja. Para una boda en el campo o en una masía.'],['imprenta','Imprenta','Tinta negra sobre papel blanco, como un periódico. El más barato de imprimir.']];
+const FAQ=[['¿Cuántas pistas hacen falta?','Entre 12 y 24 queda muy bien. Admite hasta 40. Con menos de 10 el crucigrama se ve vacío.'],
+['¿Cómo lo imprimimos?','Con el PDF en cualquier copistería. Pedid «tamaño real, sin ajustar a página». Para el grande va bien un papel mate de 170 gramos o cartón pluma.'],
+['¿Qué pasa con las tildes y la eñe?','Las respuestas se escriben sin tildes, como en cualquier crucigrama, y la eñe tiene su propia casilla. Si una respuesta tiene varias palabras, la pista lo avisa.'],
+['¿Sirve para algo que no sea una boda?','Sí: aniversarios, San Valentín, cumpleaños o jubilaciones. Cambiad el título y las pistas en el editor.'],
+['¿Quién lo hace?','La cuadrícula y los dibujos los genera un programa propio, desarrollado con ayuda de inteligencia artificial. Una persona revisa cada pedido antes de enviarlo.'],
+['¿Se puede devolver?','Es un archivo hecho a medida para vosotros, así que no admite devolución una vez entregado. Por eso podéis verlo entero aquí antes de pagar.']];
+const $=i=>document.getElementById(i),X=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,F=cargaFuentes(),D=Dibujo,EJ=EJEMPLO,CE=Motor.genera(EJ.e);
+const lam=(C,p,o)=>D.lamina(C,{W:594,H:841,estilo:p.estilo,titulo:p.titulo,nombres:p.nombres,fecha:p.fecha,lema:p.lema,...o},F,TXT[p.idioma]);
+
+/* portada */
+{const t=100,h=new D.Hoja(1600,1000,F);for(let y=0;y<10;y++)for(let x=0;x<16;x++)D.azulejo(h,x*t,y*t,t,(x+y)%2,7);
+ const M={'#ffffff':'#1b4f9f','#1f55a5':'#143f86','#7fa8dc':'#2860b4','#e9b83a':'#3b74c6','#b9cbe4':'#1a4a96'};h.it.forEach(i=>{i.f=M[i.f]||i.f;i.s=M[i.s]||i.s});
+ const s=$('pared');s.setAttribute('viewBox','0 0 1600 1000');s.innerHTML=h.svg().replace(/^<svg[^>]*>|<\/svg>$/g,'')}
+{const h=lam(CE,EJ),i=h.info;const ord=[0,4,1,6,3,8,2].map(k=>CE.pal[k]).filter(Boolean),vis=new Set();let t=.5,o='';
+ for(const p of ord){for(let k=0;k<p.r.length;k++){const x=p.x+(p.d?0:k),y=p.y+(p.d?k:0),q=y*99+x;if(vis.has(q))continue;vis.add(q);t+=.085;o+=`<text class="tin" style="--t:${t.toFixed(2)}s" x="${i.gx+(x+.5)*i.celda}" y="${i.gy+(y+.84)*i.celda}" font-size="${i.celda*.64}">${p.r[k]}</text>`}t+=.32}
+ $('pieza').innerHTML=h.svg().replace('</svg>',o+'</svg>')}
+
+/* recorrido por las casillas, guiado por el desplazamiento */
+{const m=$('mapa'),cel=new Map();let o='';for(const c of CE.celdas){const k=c.y*99+c.x;o+=`<g data-k="${k}"><rect x="${c.x}" y="${c.y}" width="1" height="1"/>${c.num?`<text class="n" x="${c.x+.08}" y="${c.y+.27}">${c.num}</text>`:''}<text class="q" x="${c.x+.5}" y="${c.y+.8}" opacity="0">${c.l}</text></g>`}
+ m.innerHTML=o;m.querySelectorAll('g').forEach(g2=>cel.set(+g2.dataset.k,{r:g2.firstChild,q:g2.querySelector('.q')}));
+ const paso=['RAMEN','CROQUETA','ISLANDIA','TRANVIA'].map(r=>CE.pal.find(p=>p.r===r)).filter(Boolean),K=p=>[...p.r].map((_,k)=>(p.y+(p.d?k:0))*99+p.x+(p.d?0:k));
+ const sec=$('viaje'),fr=$('frase');let ult=-1;const suave=x=>x*x*(3-2*x);
+ const pinta=()=>{const r=sec.getBoundingClientRect(),vh=innerHeight;if(r.bottom<0||r.top>vh)return;const a=m.clientWidth,b=m.clientHeight,util=b-fr.closest('.dice').offsetHeight,rel=a/b;
+  const pr=Math.min(1,Math.max(0,-(r.top-56)/(r.height-vh)));const n=paso.length,u=Math.min(n+.999,pr*(n+1)),i=Math.floor(u),v=u-i;
+  const cam=j=>{ // centro y ancho visible
+   if(j>=n||j<0){const an=Math.max(CE.W+2,(CE.H+1.6)*a/util);return[CE.W/2,CE.H/2,an]}
+   const p=paso[j],L=p.r.length,ho=!p.d;const an=Math.max((ho?L:1)+2.4,((ho?1:L)+1.6)*a/util);return[p.x+(ho?L/2:.5),p.y+(ho?.5:L/2),an]};
+  const A=cam(i-1),B=cam(i),t=quieto?1:suave(Math.min(1,v/.32)),z=[0,1,2].map(q=>q===2?Math.exp(Math.log(A[2])*(1-t)+Math.log(B[2])*t):A[q]+(B[q]-A[q])*t);
+  const al=z[2]/rel;m.setAttribute('viewBox',`${z[0]-z[2]/2} ${z[1]-al*(util/b)/2} ${z[2]} ${al}`);
+  const on=new Set(),lle=new Set();paso.forEach((p,j)=>{const ks=K(p);if(j<i)ks.forEach(k=>lle.add(k));else if(j===i){ks.forEach(k=>on.add(k));const c=Math.floor(Math.max(0,(v-.36)/.42)*ks.length+.001);ks.slice(0,c).forEach(k=>lle.add(k))}});
+  if(i>=n){const c=v*1.5*CE.celdas.length;CE.celdas.forEach((q,j)=>{if(j<c)lle.add(q.y*99+q.x)})}
+  cel.forEach((e,k)=>{e.r.classList.toggle('on',on.has(k));e.q.setAttribute('opacity',lle.has(k)?1:0)});
+  if(i!==ult){ult=i;fr.textContent=i<n?paso[i].p:'Y juntas, vuestra historia entera.'}};
+ let pend=false;const pide=()=>{if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;pinta()})}};addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);pinta();m.setAttribute('viewBox',m.getAttribute('viewBox')||'0 0 17 14')}
+
+/* estilos */
+{const pon=e=>{$('estilos').dataset.e=e;$('cartel').innerHTML=lam(CE,{...EJ,estilo:e}).svg();for(const b of $('opest').children)b.setAttribute('aria-pressed',b.dataset.e===e)};
+ ESTILOS.forEach(([k,n,d])=>{const b=X('button');b.type='button';b.dataset.e=k;b.append(X('b','',n));const s=X('span');s.append(X('i','',d));b.append(s);b.onclick=()=>pon(k);$('opest').append(b)});pon('azulejo')}
+
+/* tamaños a escala: 1 mm = --k px */
+{const T=[['A1','59 × 84 cm',594,841],['50 × 70','cartel estándar',500,700],['A3','30 × 42 cm',297,420],['A5','tarjeta de mesa',148.5,210]],k=innerWidth<760?.36:.52,u=$('escala');
+ T.forEach(([n,d,w,h],i)=>{const li=X('li'),c=X('div','h');c.style.cssText=`width:${w*k}px;height:${h*k}px`;c.innerHTML=lam(CE,{...EJ,estilo:['azulejo','olivo','imprenta','azulejo'][i]},{W:w,H:h}).svg();const p=X('p');p.append(X('b','',n),X('span','',d));li.append(c,p);u.append(li)});
+ const li=X('li');li.innerHTML=`<svg width="${75*k}" height="${300*k}" viewBox="0 0 75 300" aria-hidden="true"><path d="M27 0h21v9h-2v72c0 24 29 26 29 60v147q0 12-12 12H12q-12 0-12-12V141c0-34 29-36 29-60V9h-2z" fill="#1d3b22"/><path d="M27 0h21v44H27z" fill="#8a1f2d"/><path d="M0 172h75v84H0z" fill="#fbfaf4"/><path d="M14 194h47M20 208h35M26 222h23" stroke="#8a1f2d" stroke-width="3"/></svg>`;const p=X('p');p.append(X('b','','Botella'),X('span','','30 cm de alto'));li.append(p);u.insertBefore(li,u.children[3])}
+
+/* planes y preguntas */
+PLANES.forEach(p=>{const a=X('article',p.id==='boda'?'p':'');a.append(X('h3','',p.n),X('div','e',p.e));const l=X('ul');p.l.forEach(t=>l.append(X('li','',t)));const b=X('a','bt','Elegir '+p.n);b.href='#crear';b.onclick=()=>{S.plan=p.id;$('plan').value=p.id;pago()};a.append(l,b);$('gplan').append(a);const o=X('option','',p.n+', '+p.e);o.value=p.id;$('plan').append(o)});
+FAQ.forEach(([q,r])=>{const d=X('details');d.append(X('summary','',q),X('p','',r));$('faq').append(d)});
+if(CONFIG.legal){const a=X('a','','Aviso legal');a.href=CONFIG.legal;a.style.color='inherit';$('legal').append(a)}
+
+/* editor */
+const CAMPOS=['nombres','fecha','titulo','lema','estilo','idioma','plan','tamano'];const copia=o=>JSON.parse(JSON.stringify(o));
+let S={...copia(EJ),plan:'boda',tamano:'A3'},rel=0;const TIT=Object.values(TXT).map(t=>t.titulo),LEM=Object.values(TXT).map(t=>t.lema);
+function pinta(){clearTimeout(rel);const C=Motor.genera(S.e,{variante:S.variante}),mal=new Map((C.avisos||[]).map(a=>[a.i,a.t]));
+ [...$('filas').children].forEach((f,i)=>f.children[1].classList.toggle('mal',mal.has(i)&&mal.get(i)!=='pista'));
+ const Q={corta:'es demasiado corta',larga:'pasa de 20 letras',repetida:'está repetida',letras:'no tiene letras',pista:'no tiene pista'};let t='';D.FALTAN.clear();
+ if(C.error){$('vista').innerHTML='';t='Escribid al menos dos respuestas con su pista y aparecerá aquí.'}
+ else{const h=lam(C,S,{W:210,H:297});if(h.error){$('vista').innerHTML='';t='Hay demasiado texto para una sola lámina. Acortad alguna pista.'}else{$('vista').innerHTML=D.muestra(h,TXT[S.idioma].mue).svg();t=`${C.pal.length} palabras y ${C.cruces} cruces.`;if(D.FALTAN.size)t+=` No podemos dibujar ${[...D.FALTAN].join(' ')}: quitadlo o cambiadlo.`;
+  if(CONFIG.modo==='tienda'&&S.plan!=='esencial'||S.tamano==='A5'){const a=lam(C,S,{W:148.5,H:210});if(a.error||a.info.pt<7)t+=' En las tarjetas de mesa la letra saldrá muy pequeña: acortad pistas o quitad alguna.'}
+  if(C.fuera.length)t+=` No cruza con las demás: ${C.fuera.map(w=>w.o).join(', ')}. Cambiadla o añadid otra que comparta letras.`;else if(C.pal.length<10)t+=' Con dos o tres pistas más lucirá mucho mejor.'}}
+ const a=C.avisos&&C.avisos[0];if(a)t+=` La respuesta «${a.r}» ${Q[a.t]}.`;$('aviso').textContent=t;guarda()}
+const luego=()=>{clearTimeout(rel);rel=setTimeout(pinta,350)};
+function guarda(){try{localStorage.setItem('nc1',JSON.stringify(S))}catch(e){}}
+function fila(x,i){const d=X('div','fi'),p=X('input'),r=X('input'),b=X('button','','×');p.id='p'+i;r.id='r'+i;p.value=x.p;r.value=x.r;p.maxLength=90;r.maxLength=30;p.setAttribute('aria-label','Pista '+(i+1));r.setAttribute('aria-label','Respuesta '+(i+1));b.type='button';b.setAttribute('aria-label','Quitar pista '+(i+1));
+ p.oninput=()=>{x.p=p.value;luego()};r.oninput=()=>{x.r=r.value;luego()};b.onclick=()=>{const q=S.e.indexOf(x);S.e.splice(q,1);filas();pinta();($('r'+Math.min(q,S.e.length-1))||$('mas')).focus()};d.append(p,r,b);return d}
+function filas(){$('filas').replaceChildren(...S.e.map(fila))}
+function pago(){$('cual').hidden=S.plan!=='esencial'||CONFIG.modo==='muestra';if(CONFIG.modo==='muestra')return;const u=CONFIG.pago[S.plan];$('como').textContent=u?'Copiad el pedido, pagad y pegadlo en el mensaje. Os llega por correo sin la marca de muestra.':`Copiad el pedido y enviadlo a ${CONFIG.correo}. Os confirmamos el plazo y la forma de pago antes de cobraros nada.`;if(S.plan==='dos')$('como').textContent+=' Para el segundo idioma, cambiad el idioma arriba, escribid sus pistas, copiadlo otra vez y pegad los dos en el mismo mensaje.';const a=$('enlace');a.textContent=u?'Ir a pagar':'Escribir el correo';a.href=u||'mailto:'+CONFIG.correo+'?subject='+encodeURIComponent('Pedido Nos cruzamos')}
+function todo(){CAMPOS.forEach(k=>$(k).value=S[k]);filas();pago();pinta()}
+CAMPOS.forEach(k=>$(k).addEventListener('input',()=>{const v=$(k).value;S[k]=v;
+ if(k==='idioma'){if(TIT.includes(S.titulo))S.titulo=$('titulo').value=TXT[v].titulo;if(LEM.includes(S.lema))S.lema=$('lema').value=TXT[v].lema}if(k==='plan')pago();luego()}));
+$('mas').onclick=()=>{if(S.e.length>=40){$('aviso').textContent='40 pistas es el máximo.';return}S.e.push({p:'',r:''});filas();$('p'+(S.e.length-1)).focus()};
+$('idea').onclick=()=>{const L=IDEAS[S.idioma].filter(t=>!S.e.some(x=>x.p===t)).slice(0,Math.min(5,40-S.e.length));if(!L.length)return;const n=S.e.length;L.forEach(p=>S.e.push({p,r:''}));filas();$('r'+n).focus();pinta()};
+$('vacia').onclick=()=>{S={...S,nombres:'',fecha:'',variante:0,e:IDEAS[S.idioma].slice(0,14).map(p=>({p,r:''}))};todo();$('nombres').focus()};
+$('otra').onclick=()=>{S.variante=(S.variante||0)+1;pinta()};$('ed').onsubmit=e=>e.preventDefault();
+$('copiar').onclick=async()=>{if(Motor.genera(S.e,{variante:S.variante}).error){$('hecho').textContent='Todavía no hay crucigrama: escribid al menos dos respuestas con su pista.';return}const t=Pedido.escribe({...S,plan:PLANES.find(p=>p.id===S.plan).n,tamano:S.plan==='esencial'?S.tamano:''});let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){ok=false}
+ const h=$('hecho');if(ok)h.textContent='Copiado. Pegadlo en el correo tal cual.';else{h.textContent='El navegador no deja copiar solo. Seleccionad este texto y copiadlo:';const a=X('textarea');a.value=t;a.rows=8;a.readOnly=true;a.style.cssText='display:block;width:100%;margin-top:10px;font:15px/1.4 var(--txt)';h.append(a);a.select()}};
+if(CONFIG.modo==='muestra'){document.querySelectorAll('#planes,[href="#planes"],#copiar,#enlace').forEach(e=>e.hidden=true);$('plan').parentElement.hidden=true;document.querySelector('.f3').classList.remove('f3');document.querySelector('.pide h3').textContent='Esto es una demostración.';$('como').textContent=`El crucigrama se dibuja en vuestro navegador y no se envía a ningún sitio. Para cualquier pregunta: ${CONFIG.correo}.`;[...$('faq').children].slice(4).forEach((e,i)=>{if(i===1)e.remove();else e.lastChild.textContent='La cuadrícula y los dibujos los genera un programa propio, desarrollado con ayuda de inteligencia artificial.'});$('hfaq').textContent='Preguntas'}
+const boot=d=>{let g=d&&d.e?d:null;if(!g)try{g=JSON.parse(localStorage.getItem('nc1'))}catch(e){}// lo guardado se comprueba campo a campo antes de usarlo
+ if(g&&Array.isArray(g.e)){const T=v=>typeof v==='string';CAMPOS.forEach(k=>{if(T(g[k])&&(!/^(estilo|idioma|plan|tamano)$/.test(k)||[...$(k).options].some(o=>o.value===g[k])))S[k]=g[k]});if(Number.isInteger(g.variante)&&g.variante>=0)S.variante=g.variante;S.e=g.e.filter(x=>x&&T(x.p)&&T(x.r)).slice(0,40).map(x=>({p:x.p,r:x.r}))}todo()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
